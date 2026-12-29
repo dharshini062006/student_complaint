@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Admin overview · CampusCare{% endblock %}{% block page_heading %}Admin overview{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><span class="pill-label">MANAGEMENT WORKSPACE</span><h1>Complaint overview</h1><p>Review student concerns and keep every request moving forward.</p></div><span class="live-pill"><i></i> Live records</span></div>
+<div class="stat-grid"><a class="stat-card stat-link {% if not selected %}selected{% endif %}" href="{{ url_for('admin') }}"><span class="stat-icon blue">▤</span><span class="stat-label">All complaints</span><strong>{{ counts.values()|sum }}</strong><small>Across all statuses</small></a>{% for s,n in counts.items() %}<a class="stat-card stat-link {% if selected == s %}selected{% endif %}" href="{{ url_for('admin', status=s) }}"><span class="stat-icon {{ 'amber' if s == 'Pending' else 'violet' if s == 'In Progress' else 'green' if s == 'Resolved' else 'rose' }}">{{ '◷' if s == 'Pending' else '↻' if s == 'In Progress' else '✓' if s == 'Resolved' else '!' }}</span><span class="stat-label">{{ s }}</span><strong>{{ n }}</strong><small>{{ 'Needs attention' if s == 'Pending' else 'Currently active' if s == 'In Progress' else 'Completed' if s == 'Resolved' else 'Closed' }}</small></a>{% endfor %}</div>
+<div class="section-heading"><div><h2>{{ selected if selected else 'All student complaints' }}</h2><p>Choose a ticket to review details and update its status.</p></div><label class="search-box"><span>⌕</span><input type="search" placeholder="Search by ticket, title or student..." data-table-search="complaint-table"></label></div>
+{% include "_table.html" %}
+{% endblock %}

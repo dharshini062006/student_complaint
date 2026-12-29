@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b5b">
+  <title>{% block title %}Student Complaint Portal{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">S</span><span>Campus<span class="brand-light">Care</span><small>STUDENT SUPPORT PORTAL</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    {% if session.user_id %}
+      {% if session.role == 'admin' %}
+      <a class="side-link {% if request.endpoint == 'admin' %}active{% endif %}" href="{{ url_for('admin') }}"><span>▦</span> Admin overview</a>
+      {% else %}
+      <a class="side-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span>▦</span> My dashboard</a>
+      <a class="side-link {% if request.endpoint == 'new_complaint' %}active{% endif %}" href="{{ url_for('new_complaint') }}"><span>＋</span> Submit complaint</a>
+      {% endif %}
+      <div class="sidebar-bottom"><div class="profile-avatar">{{ session.name[:1]|upper }}</div><div class="profile-meta"><b>{{ session.name }}</b><small>{{ session.role|title }}</small></div><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="icon-button" title="Log out" aria-label="Log out">↗</button></form></div>
+    {% else %}
+      <a class="side-link active" href="{{ url_for('login') }}"><span>↪</span> Sign in</a>
+      <a class="side-link" href="{{ url_for('register') }}"><span>＋</span> Create account</a>
+      <div class="sidebar-note"><b>We're here to help.</b><p>A better way to raise concerns and stay updated on campus issues.</p></div>
+    {% endif %}
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><div><span class="eyebrow">CAMPUSCARE / {{ 'ADMIN' if session.role == 'admin' else 'STUDENT' if session.role else 'WELCOME' }}</span><h2>{% block page_heading %}Student support{% endblock %}</h2></div><div class="topbar-right"><span class="secure-pill"><i></i> Secure portal</span><span class="top-date" id="today-date"></span></div></header>
+    <section class="page-content">
+      {% with messages = get_flashed_messages() %}{% if messages %}<div class="flash-list">{% for message in messages %}<div class="flash" role="status"><span>✓</span>{{ message }}<button type="button" class="flash-close" aria-label="Dismiss">×</button></div>{% endfor %}</div>{% endif %}{% endwith %}
+      {% block content %}{% endblock %}
+      <footer class="footer">© {{ 2026 }} CampusCare <span>•</span> Student support, made simpler.</footer>
+    </section>
+  </main>
+</div>
+</body></html>
